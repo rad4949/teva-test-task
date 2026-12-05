@@ -39,8 +39,10 @@ python main.py --no-cache                 # завантажити DOCX зано
 ### Тести
 
 ```bash
+pip install -r requirements-dev.txt           # pytest, responses, pypdf, ruff
 pytest                                        # 41 тест, ~12 с
 pytest --cov=dec_report --cov=main            # з покриттям (~99%)
+ruff check . && ruff format --check .         # лінтер і форматування
 ```
 
 Тести не звертаються до мережі: відповіді сайту (WordPress REST API та DOCX-файли)

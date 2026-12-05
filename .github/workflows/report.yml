@@ -1,0 +1,73 @@
+name: Generate PDF report
+
+on:
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "Глибина аналізу, місяців"
+        type: number
+        default: 6
+      include_reregistration:
+        description: "Додати переліки заяв на перереєстрацію"
+        type: boolean
+        default: false
+  schedule:
+    # щовівторка о 06:00 UTC — після публікації переліку за минулий тиждень
+    - cron: "0 6 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore DOCX cache
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: dec-docx-${{ github.run_id }}
+          restore-keys: dec-docx-
+
+      - name: Generate report
+        env:
+          MONTHS: ${{ inputs.months || 6 }}
+          REREG: ${{ inputs.include_reregistration && '--include-reregistration' || '' }}
+        run: |
+          set -o pipefail
+          python main.py --months "$MONTHS" $REREG 2>&1 | tee run.log
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### Звіт: заяви на державну реєстрацію ЛЗ"
+            echo '```'
+            grep -E "Період аналізу|Публікацій для обробки|Заяв за період|WARNING|ERROR" run.log || true
+            echo '```'
+            if [ -f output/report.pdf ]; then
+              echo "PDF-звіт — у розділі **Artifacts** нижче (\`dec-report\`)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dec-report
+          path: |
+            output/report.pdf
+            output/applications.csv
+            output/charts/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,5 +1,8 @@
 # Заяви на державну реєстрацію ЛЗ — збір та аналіз (dec.gov.ua)
 
+[![CI](https://github.com/rad4949/teva-test-task/actions/workflows/ci.yml/badge.svg)](https://github.com/rad4949/teva-test-task/actions/workflows/ci.yml)
+[![Generate PDF report](https://github.com/rad4949/teva-test-task/actions/workflows/report.yml/badge.svg)](https://github.com/rad4949/teva-test-task/actions/workflows/report.yml)
+
 Скрипт збирає тижневі переліки заяв на державну реєстрацію лікарських засобів з сайту
 Державного експертного центру МОЗ України за останні 6 місяців, об'єднує їх, рахує
 статистику, будує діаграми та формує один PDF-звіт.
@@ -36,6 +39,14 @@ python main.py --include-reregistration   # додати переліки зая
 python main.py --no-cache                 # завантажити DOCX заново
 ```
 
+### Звіт без локального запуску (GitHub Actions)
+
+1. Відкрийте вкладку **Actions**, виберіть **Generate PDF report** і натисніть **Run workflow**.
+   Тут можна змінити кількість місяців і додати заяви на перереєстрацію.
+2. Коли запуск завершиться, PDF, CSV і діаграми будуть в архіві `dec-report` у розділі **Artifacts**.
+
+Звіт також формується автоматично щовівторка о 06:00 UTC.
+
 ### Тести
 
 ```bash
@@ -44,6 +55,9 @@ pytest                                        # 41 тест, ~12 с
 pytest --cov=dec_report --cov=main            # з покриттям (~99%)
 ruff check . && ruff format --check .         # лінтер і форматування
 ```
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) запускає ruff і тести на Python 3.10
+для кожного push у `main` і кожного pull request.
 
 Тести не звертаються до мережі: відповіді сайту (WordPress REST API та DOCX-файли)
 імітуються бібліотекою [`responses`](https://github.com/getsentry/responses) —

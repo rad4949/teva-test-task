@@ -30,6 +30,16 @@ jobs:
       - name: ruff format
         run: ruff format --check --diff .
 
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t dec-report .
+      - name: Smoke test
+        run: docker run --rm dec-report --help
+
   test:
     name: Tests (Python 3.10)
     runs-on: ubuntu-latest

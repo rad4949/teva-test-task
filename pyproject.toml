@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = [
+    "E402",   # matplotlib.use() must run before pyplot import
+    "B017",   # pytest.raises(Exception) is intentional in HTTP error tests
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dec_report", "main", "conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -244,14 +244,6 @@ def build_pdf(
         _top_table(stats.by_inn, "МНН", stats.total, st, width),
     ]
 
-    story.append(PageBreak())
-    story.append(Paragraph("Діаграми", st["h2"]))
-    for key in ("weekly", "applicants", "inn"):
-        img = Image(str(charts[key]))
-        ratio = img.imageHeight / img.imageWidth
-        img.drawWidth, img.drawHeight = width, width * ratio
-        story += [KeepTogether([img]), Spacer(1, 5 * mm)]
-
     wk = [[Paragraph(h, st["cellh"]) for h in ("Тиждень", "Заяв")]]
     for r in stats.by_week.itertuples():
         end = r.week_start + pd.Timedelta(days=6)
@@ -259,6 +251,15 @@ def build_pdf(
     wt = Table(wk, colWidths=[50 * mm, 20 * mm], repeatRows=1, hAlign="LEFT")
     wt.setStyle(_table_style())
     story += [KeepTogether([Paragraph("Кількість заяв за тижнями", st["h2"]), Spacer(1, 1)]), wt]
+
+    story.append(PageBreak())
+    story.append(Paragraph("Діаграми", st["h2"]))
+    # порядок діаграм відповідає пункту 4 завдання
+    for key in ("applicants", "inn", "weekly"):
+        img = Image(str(charts[key]))
+        ratio = img.imageHeight / img.imageWidth
+        img.drawWidth, img.drawHeight = width, width * ratio
+        story += [KeepTogether([img]), Spacer(1, 5 * mm)]
 
     story += [NextPageTemplate("landscape"), PageBreak()]
     story.append(Paragraph(f"Повний перелік заяв ({stats.total})", st["h2"]))

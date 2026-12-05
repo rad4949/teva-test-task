@@ -5,7 +5,6 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 import pandas as pd
-from matplotlib import font_manager
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -26,56 +25,58 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from . import style
 from .analysis import Stats
 
-ACCENT = colors.HexColor("#2a6f97")
-LIGHT = colors.HexColor("#eef4f8")
-GRID = colors.HexColor("#c9d6df")
+ACCENT = colors.HexColor(style.BLUE)
+LIGHT = colors.HexColor(style.CANVAS)
+GRID = colors.HexColor(style.GRID)
+TEXT = colors.HexColor(style.TEXT)
+MUTED = colors.HexColor(style.MUTED)
+# смуга вгорі сторінки в кольорах логотипу
+STRIPE = [colors.HexColor(c) for c in (style.BLUE, style.TEAL, style.GREEN, style.LIME)]
 
 
 def _register_fonts() -> None:
-    # DejaVu Sans постачається разом із matplotlib, тому окремий файл шрифту не потрібен
-    regular = font_manager.findfont("DejaVu Sans")
-    bold = font_manager.findfont(font_manager.FontProperties(family="DejaVu Sans", weight="bold"))
-    pdfmetrics.registerFont(TTFont("DejaVu", regular))
-    pdfmetrics.registerFont(TTFont("DejaVu-Bold", bold))
-    pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold")
+    pdfmetrics.registerFont(TTFont("Heading", str(style.HEADING_FONT)))
+    pdfmetrics.registerFont(TTFont("Body", str(style.BODY_FONT)))
+    pdfmetrics.registerFont(TTFont("Body-Bold", str(style.BODY_BOLD_FONT)))
+    pdfmetrics.registerFontFamily("Body", normal="Body", bold="Body-Bold")
 
 
 def _styles() -> dict[str, ParagraphStyle]:
     base = getSampleStyleSheet()
     s = {
         "title": ParagraphStyle(
-            "t", parent=base["Title"], fontName="DejaVu-Bold", fontSize=17, leading=22, alignment=0, textColor=ACCENT
+            "t", parent=base["Title"], fontName="Heading", fontSize=17, leading=22, alignment=0, textColor=ACCENT
         ),
         "h2": ParagraphStyle(
             "h2",
             parent=base["Heading2"],
-            fontName="DejaVu-Bold",
+            fontName="Heading",
             fontSize=12.5,
             leading=16,
             spaceBefore=8,
             spaceAfter=6,
+            textColor=ACCENT,
         ),
-        "body": ParagraphStyle("b", parent=base["Normal"], fontName="DejaVu", fontSize=9.5, leading=13),
+        "body": ParagraphStyle("b", parent=base["Normal"], fontName="Body", fontSize=9.5, leading=13, textColor=TEXT),
         "muted": ParagraphStyle(
             "m",
             parent=base["Normal"],
-            fontName="DejaVu",
+            fontName="Body",
             fontSize=8.5,
             leading=11,
-            textColor=colors.HexColor("#555555"),
+            textColor=MUTED,
         ),
-        "cell": ParagraphStyle("c", parent=base["Normal"], fontName="DejaVu", fontSize=7, leading=8.6),
+        "cell": ParagraphStyle("c", parent=base["Normal"], fontName="Body", fontSize=7, leading=8.6, textColor=TEXT),
         "cellh": ParagraphStyle(
-            "ch", parent=base["Normal"], fontName="DejaVu-Bold", fontSize=7.5, leading=9, textColor=colors.white
+            "ch", parent=base["Normal"], fontName="Body-Bold", fontSize=7.5, leading=9, textColor=colors.white
         ),
         "kpi_v": ParagraphStyle(
-            "kv", parent=base["Normal"], fontName="DejaVu-Bold", fontSize=16, leading=19, textColor=ACCENT
+            "kv", parent=base["Normal"], fontName="Heading", fontSize=16, leading=19, textColor=ACCENT
         ),
-        "kpi_l": ParagraphStyle(
-            "kl", parent=base["Normal"], fontName="DejaVu", fontSize=8, leading=10, textColor=colors.HexColor("#555555")
-        ),
+        "kpi_l": ParagraphStyle("kl", parent=base["Normal"], fontName="Body", fontSize=8, leading=10, textColor=MUTED),
     }
     return s
 
@@ -120,9 +121,13 @@ def _top_table(data: pd.DataFrame, name_header: str, total: int, st, width: floa
 
 def _footer(canvas, doc) -> None:
     canvas.saveState()
-    canvas.setFont("DejaVu", 7.5)
-    canvas.setFillColor(colors.HexColor("#777777"))
-    w, _ = canvas._pagesize
+    canvas.setFont("Body", 7.5)
+    w, h = canvas._pagesize
+    seg = w / len(STRIPE)
+    for i, c in enumerate(STRIPE):
+        canvas.setFillColor(c)
+        canvas.rect(i * seg, h - 2.5 * mm, seg + 0.5, 2.5 * mm, stroke=0, fill=1)
+    canvas.setFillColor(MUTED)
     canvas.drawString(15 * mm, 8 * mm, "Джерело: Державний експертний центр МОЗ України, dec.gov.ua")
     canvas.drawRightString(w - 15 * mm, 8 * mm, f"Сторінка {doc.page}")
     canvas.restoreState()
@@ -204,7 +209,7 @@ def build_pdf(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), LIGHT),
-                ("LINEABOVE", (0, 0), (-1, 0), 2, ACCENT),
+                ("LINEABOVE", (0, 0), (-1, 0), 2, colors.HexColor(style.GREEN)),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 6),
                 ("TOPPADDING", (0, 0), (-1, 0), 6),

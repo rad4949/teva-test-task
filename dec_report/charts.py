@@ -9,12 +9,23 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 
-ACCENT = "#2a6f97"
+from . import style  # noqa: E402
+
+for _font in (style.HEADING_FONT, style.BODY_FONT, style.BODY_BOLD_FONT):
+    font_manager.fontManager.addfont(str(_font))
+
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",  # кирилиця
+        "font.family": "Noto Sans",
         "font.size": 9,
+        "text.color": style.TEXT,
+        "axes.labelcolor": style.TEXT,
+        "axes.titlecolor": style.BLUE,
+        "axes.edgecolor": style.GRID,
+        "xtick.color": style.MUTED,
+        "ytick.color": style.TEXT,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.titleweight": "bold",
@@ -43,10 +54,10 @@ def bar_top(data: pd.DataFrame, title: str, path: Path, top: int = 15) -> Path:
     fig, ax = plt.subplots(figsize=(9, 0.38 * len(d) + 1.2))
     # числові позиції: однакові скорочені підписи не зливаються в один стовпчик
     pos = range(len(d))
-    bars = ax.barh(pos, d["count"], color=ACCENT)
+    bars = ax.barh(pos, d["count"], color=style.BLUE)
     ax.set_yticks(pos, [_short(n) for n in d["name"]])
     ax.bar_label(bars, padding=3, fontsize=8)
-    ax.set_title(title, loc="left")
+    ax.set_title(title, loc="left", fontfamily="Montserrat")
     ax.set_xlabel("Кількість заяв")
     ax.xaxis.get_major_locator().set_params(integer=True)
     ax.margins(x=0.08)
@@ -59,10 +70,10 @@ def bar_top(data: pd.DataFrame, title: str, path: Path, top: int = 15) -> Path:
 def weekly_trend(by_week: pd.DataFrame, path: Path, title: str = "Динаміка кількості заяв за тижнями") -> Path:
     fig, ax = plt.subplots(figsize=(9, 3.8))
     x = by_week["week_start"]
-    ax.bar(x, by_week["count"], width=5, color=ACCENT, alpha=0.35, label="Заяви за тиждень")
+    ax.bar(x, by_week["count"], width=5, color=style.TURQUOISE, alpha=0.45, label="Заяви за тиждень")
     avg = by_week["count"].rolling(4, min_periods=1).mean()
-    ax.plot(x, avg, color=ACCENT, linewidth=2, label="Ковзне середнє (4 тижні)")
-    ax.set_title(title, loc="left")
+    ax.plot(x, avg, color=style.GREEN, linewidth=2.2, label="Ковзне середнє (4 тижні)")
+    ax.set_title(title, loc="left", fontfamily="Montserrat")
     ax.set_ylabel("Кількість заяв")
     ax.set_xlabel("Тиждень (дата понеділка)")
     ax.yaxis.get_major_locator().set_params(integer=True)

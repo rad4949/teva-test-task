@@ -56,13 +56,13 @@ def bar_top(data: pd.DataFrame, title: str, path: Path, top: int = 15) -> Path:
     return path
 
 
-def weekly_trend(by_week: pd.DataFrame, path: Path) -> Path:
+def weekly_trend(by_week: pd.DataFrame, path: Path, title: str = "Динаміка кількості заяв за тижнями") -> Path:
     fig, ax = plt.subplots(figsize=(9, 3.8))
     x = by_week["week_start"]
     ax.bar(x, by_week["count"], width=5, color=ACCENT, alpha=0.35, label="Заяви за тиждень")
     avg = by_week["count"].rolling(4, min_periods=1).mean()
     ax.plot(x, avg, color=ACCENT, linewidth=2, label="Ковзне середнє (4 тижні)")
-    ax.set_title("Динаміка кількості заяв за тижнями", loc="left")
+    ax.set_title(title, loc="left")
     ax.set_ylabel("Кількість заяв")
     ax.set_xlabel("Тиждень (дата понеділка)")
     ax.yaxis.get_major_locator().set_params(integer=True)

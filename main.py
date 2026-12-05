@@ -90,11 +90,13 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     chart_dir = out_dir / "charts"
     chart_dir.mkdir(exist_ok=True)
     chart_files = {
-        "weekly": charts.weekly_trend(stats.by_week, chart_dir / "weekly.png"),
         "applicants": charts.bar_top(
-            stats.by_applicant, "Топ-15 заявників за кількістю заяв", chart_dir / "applicants.png"
+            stats.by_applicant, "Діаграма 1. Топ-15 заявників за кількістю заяв", chart_dir / "applicants.png"
         ),
-        "inn": charts.bar_top(stats.by_inn, "Топ-15 МНН за кількістю заяв", chart_dir / "inn.png"),
+        "inn": charts.bar_top(stats.by_inn, "Діаграма 2. Топ-15 МНН за кількістю заяв", chart_dir / "inn.png"),
+        "weekly": charts.weekly_trend(
+            stats.by_week, chart_dir / "weekly.png", "Діаграма 3. Динаміка кількості заяв за тижнями"
+        ),
     }
 
     report.build_pdf(
